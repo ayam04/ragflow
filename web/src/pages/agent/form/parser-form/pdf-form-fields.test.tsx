@@ -30,7 +30,7 @@ jest.mock('@/components/layout-recognize-form-field', () => ({
 jest.mock('./common-form-fields', () => ({
   TwoColumnCheckFormField: () => null,
   RmdirFormField: () => null,
-  RemoveHeaderFooterFormField: () => null,
+  RemoveHeaderFooterFormField: () => <span>header footer</span>,
   ParserMethodFormField: () => <span>parser method</span>,
   LanguageFormField: () => <span>language</span>,
   TcadpFormFields: () => null,
@@ -65,4 +65,19 @@ describe('PdfFormFields language control', () => {
     render(<Fixture parseMethod="Docling" />);
     expect(screen.getByText('language')).toBeInTheDocument();
   });
+});
+
+describe('PdfFormFields header and footer removal', () => {
+  it('shows the control for DeepDoc, which applies it', () => {
+    render(<Fixture parseMethod="deepdoc" />);
+    expect(screen.getByText('header footer')).toBeInTheDocument();
+  });
+
+  it.each(['plain_text', 'MinerU', 'Docling'])(
+    'hides the control for %s, which ignores it',
+    (parseMethod) => {
+      render(<Fixture parseMethod={parseMethod} />);
+      expect(screen.queryByText('header footer')).not.toBeInTheDocument();
+    },
+  );
 });

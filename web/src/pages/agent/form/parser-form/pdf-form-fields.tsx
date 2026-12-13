@@ -33,13 +33,24 @@ export function PdfFormFields({ prefix }: CommonProps) {
     );
   }, [parseMethod]);
 
+  // Only the DeepDoc path removes TOC pages and running headers/footers. Every other
+  // method accepts both flags and ignores them, so the controls are shown only where
+  // the setting does something.
+  const removeHeaderFooterShown = useMemo(() => {
+    const method =
+      typeof parseMethod === 'string' ? parseMethod.toLowerCase() : '';
+    return method === ParseDocumentType.DeepDOC.toLowerCase();
+  }, [parseMethod]);
+
   useSetInitialLanguage({ prefix, languageShown });
 
   return (
     <>
       <TwoColumnCheckFormField prefix={prefix} />
       <RmdirFormField prefix={prefix} />
-      <RemoveHeaderFooterFormField prefix={prefix} />
+      {removeHeaderFooterShown && (
+        <RemoveHeaderFooterFormField prefix={prefix} />
+      )}
       <ParserMethodFormField
         prefix={prefix}
         showMineruOptions
